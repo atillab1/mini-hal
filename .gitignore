@@ -1,0 +1,29 @@
+# ---- CubeIDE / Eclipse (yerel iskele, repoya girmez) ----
+.settings/
+.metadata/
+.cproject
+.project
+*.launch
+Debug/
+Release/
+RemoteSystemsTempFiles/
+
+# ---- ST tarafindan uretilen kod (mini-hal'in tam tersi) ----
+Drivers/
+Middlewares/
+*.ioc
+
+# ---- Derleme ciktilari ----
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.su
+
+# ---- Isletim sistemi ----
+Thumbs.db
+.DS_Store
