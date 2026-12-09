@@ -33,26 +33,38 @@
  * RCC_AHB1ENR: bit 3 = GPIODEN (GPIOD saati)
  * MODER: pin y -> bit 2y+1:2y
  *        00 input (reset), 01 output, 10 alt. func, 11 analog
- *        PD12 -> bit 25:24 = 01
+ *        PD12 -> bit 25:24, PD13 -> 27:26, PD14 -> 29:28, PD15 -> 31:30
  * LED'ler active-high: ODR'de bit 1 -> LED yanar
  *        PD12 yesil, PD13 turuncu, PD14 kirmizi, PD15 mavi (sema s.6)
  */
 
 #define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
 #define GPIOD_MODER (*(volatile uint32_t *)0x40020C00)
-#define GPIOD_ODR (*(volatile uint32_t *)0x40020C14)
-#define GPIOD_BSRR (*(volatile uint32_t *)0x40020C18)
+#define GPIOD_ODR   (*(volatile uint32_t *)0x40020C14)
+#define GPIOD_BSRR  (*(volatile uint32_t *)0x40020C18)
+
+static void delay(uint32_t n)
+{
+	for (volatile uint32_t i = 0; i < n; i++) {
+	}
+}
 
 int main(void) {
 	/* 1) GPIOD saatini ac: RCC_AHB1ENR, bit 3 */
 	RCC_AHB1ENR |= (1U << 3);
 
-	/* 2) PD12 cikis: GPIOD_MODER, bit 25:24 = 01 */
-	GPIOD_MODER &= ~(3U << 24);
-	GPIOD_MODER |= (1U << 24);
+	/* 2) PD12..PD15 cikis: MODER'da her pine 01 */
+	for (uint32_t pin = 12; pin <= 15; pin++) {
+		GPIOD_MODER &= ~(3U << (pin * 2));
+		GPIOD_MODER |=  (1U << (pin * 2));
+	}
 
-	/* 3) PD12 yak: GPIOD_ODR, bit 12 */
-	GPIOD_ODR |= (1U << 12);
-	for (;;)
-		;
+	/* 3) sirayla yak-sondur: yesil, turuncu, kirmizi, mavi */
+	for (;;) {
+		for (uint32_t pin = 12; pin <= 15; pin++) {
+			GPIOD_ODR |=  (1U << pin);   /* yak */
+			delay(500000);
+			GPIOD_ODR &= ~(1U << pin);   /* sondur */
+		}
+	}
 }
