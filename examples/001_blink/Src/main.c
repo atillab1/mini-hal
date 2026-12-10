@@ -17,6 +17,7 @@
  */
 
 #include <stdint.h>
+#include "mh_gpio.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
 #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -39,32 +40,31 @@
  */
 
 #define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
-#define GPIOD_MODER (*(volatile uint32_t *)0x40020C00)
-#define GPIOD_ODR   (*(volatile uint32_t *)0x40020C14)
-#define GPIOD_BSRR  (*(volatile uint32_t *)0x40020C18)
 
-static void delay(uint32_t n)
-{
+
+
+static void delay(uint32_t n) {
 	for (volatile uint32_t i = 0; i < n; i++) {
 	}
 }
 
 int main(void) {
+
 	/* 1) GPIOD saatini ac: RCC_AHB1ENR, bit 3 */
 	RCC_AHB1ENR |= (1U << 3);
 
 	/* 2) PD12..PD15 cikis: MODER'da her pine 01 */
 	for (uint32_t pin = 12; pin <= 15; pin++) {
-		GPIOD_MODER &= ~(3U << (pin * 2));
-		GPIOD_MODER |=  (1U << (pin * 2));
+		GPIOD->MODER &= ~(3U << (pin * 2));
+		GPIOD->MODER |= (1U << (pin * 2));
 	}
 
 	/* 3) sirayla yak-sondur: yesil, turuncu, kirmizi, mavi */
 	for (;;) {
 		for (uint32_t pin = 12; pin <= 15; pin++) {
-			GPIOD_ODR |=  (1U << pin);   /* yak */
+			GPIOD->ODR |= (1U << pin); /* yak */
 			delay(500000);
-			GPIOD_ODR &= ~(1U << pin);   /* sondur */
+			GPIOD->ODR &= ~(1U << pin); /* sondur */
 		}
 	}
 }
