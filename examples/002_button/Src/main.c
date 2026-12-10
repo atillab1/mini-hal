@@ -18,12 +18,13 @@
 
 #include <stdint.h>
 #include "mh_gpio.h"
+#include "mh_rcc.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
 #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
 
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
+
 
 
 static void delay(uint32_t n)
@@ -36,8 +37,8 @@ static void delay(uint32_t n)
 int main(void) {
 	/* 1) GPIOA ve GPIOD saatini ac (bit 0 ve bit 3) */
 
-	RCC_AHB1ENR |= (1U << 3);
-	RCC_AHB1ENR |= (1U << 0);
+	RCC->AHB1ENR |= (1U << 3);
+	RCC->AHB1ENR |= (1U << 0);
 
 	/* 2) PD12 cikis - blink'teki 2 satir */
 	GPIOD->MODER &= ~(3U << 24);

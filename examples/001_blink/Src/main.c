@@ -18,6 +18,7 @@
 
 #include <stdint.h>
 #include "mh_gpio.h"
+#include "mh_rcc.h"
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
 #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -39,10 +40,6 @@
  *        PD12 yesil, PD13 turuncu, PD14 kirmizi, PD15 mavi (sema s.6)
  */
 
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
-
-
-
 static void delay(uint32_t n) {
 	for (volatile uint32_t i = 0; i < n; i++) {
 	}
@@ -51,7 +48,7 @@ static void delay(uint32_t n) {
 int main(void) {
 
 	/* 1) GPIOD saatini ac: RCC_AHB1ENR, bit 3 */
-	RCC_AHB1ENR |= (1U << 3);
+	RCC->AHB1ENR |= (1U << 3);
 
 	/* 2) PD12..PD15 cikis: MODER'da her pine 01 */
 	for (uint32_t pin = 12; pin <= 15; pin++) {
