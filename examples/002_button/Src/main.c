@@ -25,6 +25,14 @@
 
 #define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
 
+
+static void delay(uint32_t n)
+{
+	for (volatile uint32_t i = 0; i < n; i++) {
+	}
+}
+
+
 int main(void) {
 	/* 1) GPIOA ve GPIOD saatini ac (bit 0 ve bit 3) */
 
@@ -33,18 +41,23 @@ int main(void) {
 
 	/* 2) PD12 cikis - blink'teki 2 satir */
 	GPIOD->MODER &= ~(3U << 24);
-	GPIOD->MODER |= (1U <<  24);
+	GPIOD->MODER |= (1U << 24);
 
 	/* 3) PA0 giris - reset degeri zaten input, bir sey yok */
 
+	uint32_t onceki = 0;
+
 	for (;;) {
-		if (GPIOA->IDR & (1U << 0))
-		{
-			GPIOD->BSRR = (1U << 12);          /* buton basili: PD12 yak */
-		}
-		else
-		{
-			GPIOD->BSRR = (1U << (12 + 16));   /* buton birakildi: PD12 sondur */
+		uint32_t simdi = (GPIOA->IDR & (1U << 0)) ? 1 : 0;
+
+		if (simdi != onceki) {                 /* bir degisim var */
+			delay(20000);                      /* ~20 ms: ziplamalar bitsin */
+			simdi = (GPIOA->IDR & (1U << 0)) ? 1 : 0;   /* tekrar oku */
+
+			if (simdi == 1 && onceki == 0) {   /* gercekten basildi */
+				GPIOD->ODR ^= (1U << 12);
+			}
+			onceki = simdi;                    /* guvenilir degeri sakla */
 		}
 	}
 }
