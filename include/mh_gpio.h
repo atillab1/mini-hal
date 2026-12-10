@@ -34,6 +34,7 @@ typedef struct {
 } gpio_regs_t;
 
 #define GPIOD 		((gpio_regs_t *)0x40020C00)
+#define GPIOA       ((gpio_regs_t *)0x40020000)
 
 
 #endif /* MH_GPIO_H_ */
